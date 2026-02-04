@@ -1,18 +1,22 @@
 spring:
   application:
-    name: java-be-cs
+    name: product-api
 
   data:
     mongodb:
-      database: poc_db
+      database: product_db
       auto-index-creation: true
+      # For production, set: uri: mongodb://localhost:27017/product_db
+      # For development with Docker: docker run -d -p 27017:27017 mongo:7.0
 
-# Embedded MongoDB configuration (de.flapdoodle)
-de:
-  flapdoodle:
-    mongodb:
-      embedded:
-        version: 7.0.14
+# Internal Product Details API Configuration
+# Since we're using a mock controller within the same application,
+# the base URL points to localhost on the same port
+product:
+  details:
+    api:
+      base-url: http://localhost:${server.port}
+      timeout: 5000
 
 server:
   port: 8080
@@ -21,4 +25,6 @@ logging:
   level:
     root: INFO
     com.example.api: DEBUG
+    com.example.api.client: DEBUG
     org.springframework.data.mongodb: INFO
+    org.springframework.web.reactive.function.client: DEBUG

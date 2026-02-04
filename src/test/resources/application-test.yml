@@ -1,0 +1,18 @@
+spring:
+  data:
+    mongodb:
+      database: test_db
+      auto-index-creation: true
+
+# Product Details API - will use dynamic port from test server
+product:
+  details:
+    api:
+      base-url: http://localhost:${local.server.port:8080}
+      timeout: 5000
+
+logging:
+  level:
+    root: INFO
+    com.example.api: DEBUG
+    org.testcontainers: INFO

@@ -9,7 +9,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -22,22 +25,45 @@ public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
-     * Handle ResourceNotFoundException.
+     * Handle ProductNotFoundException.
      */
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(
-            ResourceNotFoundException ex, HttpServletRequest request) {
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleProductNotFoundException(
+            ProductNotFoundException ex, HttpServletRequest request) {
         
-        logger.warn("Resource not found: {}", ex.getMessage());
+        logger.warn("Product not found: {}", ex.getMessage());
         
-        ErrorResponse errorResponse = new ErrorResponse(
-                HttpStatus.NOT_FOUND.value(),
-                HttpStatus.NOT_FOUND.getReasonPhrase(),
-                ex.getMessage(),
-                request.getRequestURI()
-        );
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Product Not Found");
+        errorResponse.put("message", ex.getMessage());
+        errorResponse.put("timestamp", Instant.now().toString());
+        errorResponse.put("path", request.getRequestURI());
+        errorResponse.put("status", HttpStatus.NOT_FOUND.value());
+        
+        if (ex.getProductId() != null) {
+            errorResponse.put("productId", ex.getProductId());
+        }
         
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Handle ProductServiceException.
+     */
+    @ExceptionHandler(ProductServiceException.class)
+    public ResponseEntity<Map<String, Object>> handleProductServiceException(
+            ProductServiceException ex, HttpServletRequest request) {
+        
+        logger.error("Service error: {}", ex.getMessage(), ex);
+        
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Service Unavailable");
+        errorResponse.put("message", ex.getMessage());
+        errorResponse.put("timestamp", Instant.now().toString());
+        errorResponse.put("path", request.getRequestURI());
+        errorResponse.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+        
+        return new ResponseEntity<>(errorResponse, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     /**
@@ -72,17 +98,17 @@ public class GlobalExceptionHandler {
      * Handle IllegalArgumentException.
      */
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(
+    public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(
             IllegalArgumentException ex, HttpServletRequest request) {
         
         logger.warn("Illegal argument: {}", ex.getMessage());
         
-        ErrorResponse errorResponse = new ErrorResponse(
-                HttpStatus.BAD_REQUEST.value(),
-                HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                ex.getMessage(),
-                request.getRequestURI()
-        );
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Bad Request");
+        errorResponse.put("message", ex.getMessage());
+        errorResponse.put("timestamp", Instant.now().toString());
+        errorResponse.put("path", request.getRequestURI());
+        errorResponse.put("status", HttpStatus.BAD_REQUEST.value());
         
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
@@ -91,17 +117,17 @@ public class GlobalExceptionHandler {
      * Handle all other exceptions.
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGenericException(
+    public ResponseEntity<Map<String, Object>> handleGenericException(
             Exception ex, HttpServletRequest request) {
         
         logger.error("Unexpected error occurred", ex);
         
-        ErrorResponse errorResponse = new ErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
-                "An unexpected error occurred",
-                request.getRequestURI()
-        );
+        Map<String, Object> errorResponse = new HashMap<>();
+        errorResponse.put("error", "Internal Server Error");
+        errorResponse.put("message", "An unexpected error occurred");
+        errorResponse.put("timestamp", Instant.now().toString());
+        errorResponse.put("path", request.getRequestURI());
+        errorResponse.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }

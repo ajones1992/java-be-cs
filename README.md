@@ -1,204 +1,128 @@
-# Java RESTful API Proof of Concept
+# Product API
 
-A proof of concept RESTful API built with Java 21, Spring Boot 3.4, and MongoDB.
+A proof-of-concept RESTful API built with **Java 21** and **Spring Boot 3.4** that demonstrates data aggregation from multiple sources.
 
-## Technology Stack
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/projects/jdk/21/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.1-green)](https://spring.io/projects/spring-boot)
+[![MongoDB](https://img.shields.io/badge/MongoDB-7.0-green)](https://www.mongodb.com/)
 
-| Component | Technology | Version |
-|-----------|------------|---------|
-| Language | Java | 21 (LTS) |
-| Framework | Spring Boot | 3.4.1 |
-| Build Tool | Maven | 3.9+ |
-| Database | MongoDB | Embedded (de.flapdoodle) |
-| Data Access | Spring Data MongoDB | 4.x |
-| Testing | JUnit 5 + Spring Boot Test | - |
+## Overview
 
-## Project Structure
+This API aggregates product information from two sources:
+- **Internal Product Details API** - Product names and metadata
+- **MongoDB** - Pricing information
 
-```
-java-be-cs/
-├── pom.xml                          # Maven configuration
-├── src/
-│   ├── main/
-│   │   ├── java/com/example/api/
-│   │   │   ├── Application.java     # Main entry point
-│   │   │   ├── controller/          # REST controllers
-│   │   │   ├── exception/           # Exception handling
-│   │   │   ├── model/               # Domain models
-│   │   │   ├── repository/          # Data access layer
-│   │   │   └── service/             # Business logic
-│   │   └── resources/
-│   │       └── application.yml      # Configuration
-│   └── test/                        # Test classes
-├── plans/
-│   └── project-plan.md              # Project documentation
-└── README.md
-```
-
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
-- Java 21 or higher
-- Maven 3.9 or higher
-
-### Build
-
-```bash
-mvn clean install
-```
+- Java 21+
+- Maven 3.9+
+- Docker (for MongoDB and tests)
 
 ### Run
 
 ```bash
+# Start MongoDB
+docker run -d -p 27017:27017 --name mongodb mongo:7.0
+
+# Run the application
 mvn spring-boot:run
 ```
 
-The application will start on `http://localhost:8080`.
-
-### Run Tests
+### Test
 
 ```bash
-mvn test
+# Get a product
+curl http://localhost:8080/api/products/PROD-001
+
+# Update pricing
+curl -X PUT http://localhost:8080/api/products/PROD-001 \
+  -H "Content-Type: application/json" \
+  -d '{"price": 89.99, "currency": "USD"}'
 ```
 
 ## API Endpoints
 
-### Items Resource
-
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/items` | Get all items |
-| GET | `/api/items/{id}` | Get item by ID |
-| POST | `/api/items` | Create new item |
-| PUT | `/api/items/{id}` | Update existing item |
-| DELETE | `/api/items/{id}` | Delete item |
-| GET | `/api/items/search?name={name}` | Search items by name |
+| GET | `/api/products/{productId}` | Get aggregated product info |
+| PUT | `/api/products/{productId}` | Update product pricing |
 
-### Example Requests
-
-#### Create an Item
-
-```bash
-curl -X POST http://localhost:8080/api/items \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Sample Item",
-    "description": "A sample item description",
-    "price": 29.99
-  }'
-```
-
-#### Get All Items
-
-```bash
-curl http://localhost:8080/api/items
-```
-
-#### Get Item by ID
-
-```bash
-curl http://localhost:8080/api/items/{id}
-```
-
-#### Update an Item
-
-```bash
-curl -X PUT http://localhost:8080/api/items/{id} \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Updated Item",
-    "description": "Updated description",
-    "price": 39.99
-  }'
-```
-
-#### Delete an Item
-
-```bash
-curl -X DELETE http://localhost:8080/api/items/{id}
-```
-
-#### Search Items by Name
-
-```bash
-curl "http://localhost:8080/api/items/search?name=Sample"
-```
-
-## Item Model
+### Sample Response
 
 ```json
 {
-  "id": "string (auto-generated)",
-  "name": "string (required, 1-100 chars)",
-  "description": "string (optional, max 500 chars)",
-  "price": "number (required, positive)",
-  "createdAt": "datetime (auto-generated)",
-  "updatedAt": "datetime (auto-generated)"
+    "productId": "PROD-001",
+    "name": "Wireless Headphones",
+    "price": 79.99,
+    "currency": "USD"
 }
 ```
 
-## Error Responses
+## Sample Data
 
-All errors follow a consistent format:
+| Product ID | Name | Price |
+|------------|------|-------|
+| PROD-001 | Wireless Headphones | $79.99 |
+| PROD-002 | Mechanical Keyboard | $149.99 |
+| PROD-003 | USB-C Hub | $49.99 |
+| PROD-004 | Webcam HD | $89.99 |
+| PROD-005 | Monitor Stand | $39.99 |
 
-```json
-{
-  "timestamp": "2024-01-20T12:00:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "Item not found with id: 'abc123'",
-  "path": "/api/items/abc123"
-}
+## Project Structure
+
+```
+src/main/java/com/example/api/
+├── Application.java          # Entry point
+├── client/                   # HTTP clients
+├── config/                   # Configuration
+├── controller/               # REST endpoints
+├── dto/                      # Data Transfer Objects
+├── exception/                # Exception handling
+├── model/                    # Domain models
+├── repository/               # Data access
+└── service/                  # Business logic
 ```
 
-### Validation Errors
+## Documentation
 
-```json
-{
-  "timestamp": "2024-01-20T12:00:00",
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Validation failed",
-  "path": "/api/items",
-  "fieldErrors": [
-    {
-      "field": "name",
-      "message": "Name is required"
-    }
-  ]
-}
+📖 **[Full Architecture Documentation](docs/ARCHITECTURE.md)** - Detailed documentation including:
+- System architecture and data flow diagrams
+- Component descriptions
+- API reference with examples
+- Configuration options
+- Testing guide
+
+## Running Tests
+
+```bash
+# Run all tests (requires Docker)
+mvn test
 ```
 
-## Configuration
+Tests use **Testcontainers** to spin up a real MongoDB instance in Docker.
 
-The application uses embedded MongoDB by default, which requires no external setup. Configuration can be modified in `src/main/resources/application.yml`.
+## Technology Stack
 
-### Key Configuration Options
-
-```yaml
-spring:
-  data:
-    mongodb:
-      database: poc_db          # Database name
-      auto-index-creation: true # Auto-create indexes
-
-server:
-  port: 8080                    # Server port
-
-logging:
-  level:
-    com.example.api: DEBUG      # Application log level
-```
+| Component | Technology |
+|-----------|------------|
+| Language | Java 21 |
+| Framework | Spring Boot 3.4.1 |
+| Database | MongoDB 7.0 |
+| HTTP Client | Spring WebFlux WebClient |
+| Testing | JUnit 5 + Testcontainers |
+| Build | Maven |
 
 ## Future Enhancements
 
-- [ ] Add authentication/authorization (Spring Security + JWT)
-- [ ] Add API documentation (OpenAPI/Swagger)
-- [ ] Add pagination and sorting for list endpoints
-- [ ] Add caching layer
-- [ ] Containerize with Docker
-- [ ] Add CI/CD pipeline
+- [ ] Authentication (Spring Security + JWT)
+- [ ] API Documentation (OpenAPI/Swagger)
+- [ ] Caching (Redis)
+- [ ] Circuit Breaker (Resilience4j)
+- [ ] Metrics (Micrometer)
+- [ ] Docker Compose deployment
+- [ ] CI/CD pipeline
 
 ## License
 
